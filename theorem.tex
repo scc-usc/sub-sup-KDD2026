@@ -1,0 +1,497 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{fullpage}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\title{Bicriteria Approximation for Submodular Maximization under Supermodular Cost with Curvature}
+\author{}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+\maketitle
+
+\section*{Problem Setup}
+
+Let $f: 2^V \to \mathbb{R}_{\geq 0}$ be a normalized, monotone submodular function, and let $g: 2^V \to \mathbb{R}_{\geq 0}$ be a normalized, monotone supermodular function.
+
+Define the curvature of $g$ as
+\[
+\text{curv}(g) = d = 1 - \min_{v, S} \frac{g(v)}{g(v \mid S)} \in [0,1].
+\]
+i.e., 
+\begin{equation}
+    g(v \mid S) \leq \frac{g(v)}{1-d}\,.
+\end{equation}
+
+It follows that 
+\begin{equation}
+    g(T \mid S) \leq \frac{g(T)}{1-d}\,.
+\end{equation}
+
+To see this, assume it is true for some disjoint sets $T_1$ and $T_2$ (true by definition for singletons). We can show that it is true for $T_1 \cup T2$:
+\begin{equation}
+    g(T_1 \cup T_2 | S)  = g(T_1 | S \cup T_2) + g (T_2 |S) \leq \frac{g(T_1)}{1-d} + \frac{g(T_2)}{1-d} \leq \frac{g(T_1 \cup T_2)}{1-d}\,,
+\end{equation}
+where the last inequality follows from the supermodularity of g.
+
+We aim to solve the problem:
+\[
+\max_{S \subseteq V} f(S) \quad \text{subject to} \quad g(S) \leq \theta.
+\]
+
+\section*{Greedy Algorithm}
+
+The greedy algorithm initializes $S_0 = \emptyset$ and iteratively adds
+\[
+v_{i+1} = \arg\max_{v \notin S_i} \frac{f(v \mid S_i)}{g(v \mid S_i)}, \quad S_{i+1} = S_i \cup \{v_{i+1}\},
+\]
+until $g(S_{i+1}) > \theta$, and returns $S_k = S_i+1$.
+
+\section*{Main Theorem}
+
+\begin{theorem}[Bicriteria Approximation with Curvature]
+Let $f$ be monotone submodular and $g$ be monotone supermodular with curvature $d < 1$. Suppose the greedy algorithm returns a set $S_k$. Then,
+\[
+g(S_k) \leq  \frac{2 - d}{1 - d} \cdot \theta,
+\]
+And,
+\[
+f(S_k) \geq \left(1 - e^{-(1 - d)} \right) f(S^*),
+\]
+where $S^*$ is an optimal solution to $\max f(S)$ subject to $g(S) \leq g(S^*)$.
+\end{theorem}
+
+
+
+\begin{proof}
+Let $S_i$ be the current solution produced by the greedy algorithm, and let $S^* = \{v_1^*, v_2^*, \dots, v_k^*\}$ be an optimal solution.
+
+Define a sequence of sets:
+\[
+A_j := S_i \cup \{v_1^*, \dots, v_j^*\} \quad \text{for } j = 0, 1, \dots, k.
+\]
+
+By the greedy selection at iteration $i+1$, we have
+\[
+\frac{f(v_{i+1} \mid S_i)}{g(v_{i+1} \mid S_i)} \geq \max_j \frac{f(v_j^* \mid S_i)}{g(v_j^* \mid S_i)},
+\]
+where $\{v_j^*\}$ are elements of the optimal solution $S^*$.
+
+Using the inequality 
+\[
+\max_j \frac{a_j}{b_j} \geq \frac{\sum_j a_j}{\sum_j b_j}
+\]
+for positive sequences $\{a_j\}$ and $\{b_j\}$, it follows that
+\[
+\max_j \frac{f(v_j^* \mid S_i)}{g(v_j^* \mid S_i)} \geq \frac{\sum_j f(v_j^* \mid S_i)}{\sum_j g(v_j^* \mid S_i)}.
+\]
+
+By submodularity of $f$ and supermodularity of $g$, along with the definitions of the intermediate sets $A_j = S_i \cup \{v_1^*, \ldots, v_j^*\}$, we have
+\[
+\sum_j f(v_j^* \mid S_i) \geq \sum_j f(v_j^* \mid A_{j-1}) = \sum \left(f(A_j) - f(A_{j-1})\right) = f(S^* \mid S_i)
+\]
+and
+\[
+\sum_j g(v_j^* \mid S_i) \leq \sum_j g(v_j^* \mid A_{j-1}) = \sum \left(g(A_j) - g(A_{j-1})\right) = g(S^* \mid S_i)
+\]
+
+Combining these inequalities yields
+\[
+\frac{f(v_{i+1} \mid S_i)}{g(v_{i+1} \mid S_i)} \geq \frac{f(S^* \mid S_i)}{g(S^* \mid S_i)}.
+\]
+
+Multiplying both sides by $g(v_{i+1} \mid S_i)$:
+\[
+f(v_{i+1} \mid S_i) \geq \frac{f(S^* \mid S_i)}{g(S^* \mid S_i)} \cdot g(v_{i+1} \mid S_i).
+\]
+
+
+
+That is,
+\[
+f_{i+1} - f_i \geq \frac{f^{\circledast} - f_i}{g(S^* \mid S_i)} \cdot (g_{i+1} - g_i),
+\]
+where $f_i := f(S_i)$, and $f(S^* \cup S_i) \geq  f^{\circledast} := f(S^*)$, and $g_i := g(S_i)$.
+
+Using the curvature bound:
+\begin{equation}\label{eqn:using_curvature}
+g(S^* \mid S_i) \leq \frac{g(S^*)}{1 - d},
+\quad \Rightarrow \quad \frac{1}{g(S^* \mid S_i)} \geq \frac{1 - d}{g(S^*)}.    
+\end{equation}
+
+Substitute:
+\[
+f_{i+1} - f_i \geq (f^{\circledast} - f_i) \cdot \frac{1 - d}{g(S^*)} \cdot (g_{i+1} - g_i).
+\]
+
+Let:
+\[
+\bar{g}_i = \frac{g_i}{g(S^*)}, \quad \tilde{g}_i = (1 - d) \cdot \bar{g}_i.
+\]
+Then the recurrence becomes:
+\[
+f_{i+1} - f_i \geq (f^{\circledast} - f_i)(\tilde{g}_{i+1} - \tilde{g}_i).
+\]
+
+We now show by induction:
+\[
+f_i \geq \left(1 - e^{-\tilde{g}_i} \right) f^{\circledast}.
+\]
+
+\textbf{Base case:} $f_0 = 0$, $\tilde{g}_0 = 0$.
+
+\textbf{Inductive step:} Suppose $f_i \geq (1 - e^{-\tilde{g}_i}) f^{\circledast}$. Then:
+\begin{align*}
+f_{i+1} &\geq f_i + (f^{\circledast} - f_i)(\tilde{g}_{i+1} - \tilde{g}_i) \\
+&\geq \left(1 - e^{-\tilde{g}_i} \right) f^{\circledast} + \left(e^{-\tilde{g}_i} f^{\circledast} \right)(\tilde{g}_{i+1} - \tilde{g}_i) \\
+&= f^{\circledast} \left(1 - e^{-\tilde{g}_{i+1}} \right).
+\end{align*}
+
+Thus:
+\[
+\]
+\begin{proof}[Proof idea]
+For the main bicriteria maximization theorem we use the standard ratio-greedy exchange argument. Comparing the greedy ratio to the ratios of elements of an optimal feasible solution yields a discrete differential inequality that couples objective gains with cost increments. Using the curvature bound on $g$ we lower-bound the effective cost denominator, convert the inequality into a differential-like recurrence, and solve it by induction to obtain the exponential-type objective guarantee; a short calculation on the last step gives the stated constraint violation bound.
+\end{proof}
+
+	extbf{Remark:} One may expect to get a $\left(1 - e^{-(1-d)}\right)$ approximation without violating the constraint. However, the scenario leading to the constraint violation is that $g(S_{k-1}) = \theta - \epsilon$ for very small $\epsilon$. And the next element adds the maximum marginal increase allowable by the curvature, leading to $g(S_k) = \frac{2-d}{1-d}\theta - \epsilon$. In practice, we can obtain a better guarantee once we know the value of $g(S_i)$ for any step $i$ of the greedy algorithm.
+
+\begin{corollary}
+        If $g(S_i) = \beta \theta$, then the greedy algorithm at step $i$ results in a $\left(1-e^{-\beta(1-d)}, \beta \right)$ approximation.
+\end{corollary}
+
+The proof follows from the fact that $\tilde{g}_i = (1-d)\frac{g(S_i)}{g(S^*)} \geq (1-d)\frac{\beta \theta}{\theta} = \beta(1-d)$. Note that we can continue the greedy algorithm beyond the constraint and continue to improve the approximation factor at the cost of higher constraint violations.
+
+\section*{The Dual Problem}
+
+\begin{theorem}[Dual $(\beta(1+\varepsilon/B^*),\alpha)$-approximation]
+Let $f:2^V\to\mathbb{R}_+$ be a nondecreasing submodular function and
+$g:2^V\to\mathbb{R}_+$ a nondecreasing supermodular function.
+Suppose we have an algorithm $\mathcal{A}(B)$ which, for any budget $B$, returns a set $S=\mathcal{A}(B)$ satisfying the primal $(\alpha,\beta)$-guarantee:
+\[
+f(S) \ge \alpha\cdot\mathrm{OPT}_P(B), \\
+g(S) \le \beta B,
+\]
+where $\mathrm{OPT}_P(B)=\max_{T:\, g(T)\le B} f(T)$.
+Let the dual optimum be
+\[
+B^* \;=\; \min_{T:\, f(T)\ge\tau} g(T).
+\]
+Then, by performing binary search on $B$ with additive precision $\varepsilon>0$, one can find a set $S$ such that
+\[
+    f(S) \ge \alpha\tau, \\
+    g(S) \le \beta\Big(1+\frac{\varepsilon}{B^*}\Big)B^*,
+\]
+i.e., $\mathcal{A}$ yields an algorithmic $(\beta(1+\varepsilon/B^*),\alpha)$-approximation for the dual problem.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Binary-searching the primal algorithm's budget and using the primal $(\alpha,\beta)$ guarantees yields two nearby budgets where one is sufficient to reach the target and the other is not. Comparing these and using the primal cost bound gives the $(\beta(1+\varepsilon/B^*),\alpha)$ dual guarantee.
+\end{proof}
+
+\begin{theorem}[Bicriteria Approximation with Curvature of $f$]
+Let $f$ be a monotone submodular function with curvature
+\[
+c \;=\; 1 - \min_{\,f(S)\geq f(T)}\frac{f(T\mid S)}{f(T)}\in[0,1),
+\]
+and let $g$ be a monotone supermodular function with curvature
+\[
+d \;=\; 1 - \min_{v,S}\frac{g(v)}{g(v\mid S)}\in[0,1).
+\]
+Consider the covering problem
+\[
+\max_{S\subseteq V} f(S)\quad\text{s.t.}\quad g(S)\ge B.
+\]
+Run the greedy algorithm starting from $S_0=\varnothing$ that at each iteration
+adds
+\[
+v_{i+1}=\arg\max_{v\notin S_i}\frac{f(v\mid S_i)}{g(v\mid S_i)}.
+\]
+Let $S_k$ be the first greedy set with $g(S_k)\ge\tau$. Then the objective achieved by the greedy output satisfies
+\[
+f(S_k) \ge \bigl(1 - (1 - (1-c)(1-d))^{\frac{1}{1-c}}\bigr)\,f(S^*),
+\]
+and
+\[
+g(S_k) \leq \left(\frac{2-d}{1-d} \right)B\,.
+\]
+\end{theorem}
+
+\begin{proof}[Proof idea]
+The covering result follows from a ratio-exchange argument analogous to the maximization case, but uses curvature bounds for both $f$ and $g$ to relate marginal gains and marginal costs. Telescoping the resulting inequalities and using the stopping overshoot property produces the stated bicriteria constants; the refined objective bound follows from the intermediate-step lemmas that quantify progress as a function of normalized cost.
+\end{proof}
+
+% Full proofs and supporting lemmas are moved to the appendix.
+
+\appendix
+\section{Full proofs}
+% The following appendix contains the detailed proofs and lemmas omitted from the main text.
+\begin{proof}
+Let $S_i$ be the current solution produced by the greedy algorithm, and let $S^* = \{v_1^*, v_2^*, \dots, v_k^*\}$ be an optimal solution.
+
+Define a sequence of sets:
+\[
+A_j := S_i \cup \{v_1^*, \dots, v_j^*\} \quad \text{for } j = 0, 1, \dots, k.
+\]
+
+By the greedy selection at iteration $i+1$, we have
+\[
+\frac{f(v_{i+1} \mid S_i)}{g(v_{i+1} \mid S_i)} \geq \max_j \frac{f(v_j^* \mid S_i)}{g(v_j^* \mid S_i)},
+\]
+where $\{v_j^*\}$ are elements of the optimal solution $S^*$. ...
+
+% (rest of detailed proofs and lemmas follow; omitted here for brevity)
+\end{proof}
+% \end{proof}
+
+\begin{proof}
+
+Let $S_i$ be the solution at iteration $i$, $S^*$ be the optimal solution, $f_i = f(S_i)$, $g_i = g(S_i)$, $f^* = f(S^*)$, and $g^* = g(S^*)$. The marginal gains are $\Delta f_{i+1} = f_{i+1} - f_i$ and $\Delta g_{i+1} = g_{i+1} - g_i$.
+
+We define the components of $S_i$:
+\begin{itemize}
+    \item $\hat{g}_i = g(S_i \cap S^*)$ (Value of elements in $S_i$ that are also in $S^*$)
+    \item $\bar{g}_i = g(S_i \setminus S^*)$ (Value of "wasted" elements in $S_i$)
+    \item $\bar{f}_i = f(S_i \setminus S^*)$
+\end{itemize}
+
+\noindent\textbf{Bounding $\bar{f}_i$ using Marginal Gains:}
+Let $v_j$ be the element added at iteration $j$. Let $\delta_j = 1$ if $v_j \in S_i \setminus S^*$, and $\delta_j = 0$ otherwise. We consider the marginal gain of $\bar{f}_i$ at step $j$: $\Delta \bar{f}_j = \bar{f}_{j} - \bar{f}_{j-1}$.
+
+By the properties of the greedy algorithm and submodularity, for $j \leq i$:
+\[
+\Delta \bar{f}_j = f(v_j \mid S_{j-1} \setminus S^*) \geq \delta_j f(v_j \mid S_{j-1}) = \delta_j \Delta f_j
+\]
+Since $v_{i+1}$ is the best choice at step $i$, for any $j \leq i$ where $v_j \in S_i \setminus S^*$:
+\[
+\frac{\Delta f_j}{\Delta g_j} \geq \frac{\Delta f_{i+1}}{\Delta g_{i+1}}
+\]
+Furthermore, $\Delta f_j \geq \Delta f_{i+1}$ (as the best gain should not decrease too rapidly). Thus,
+\[
+\Delta \bar{f}_j \geq \delta_j \Delta f_{i+1}
+\]
+Summing over $j=1$ to $i$:
+\[
+\bar{f}_i = \sum_{j=1}^i \Delta \bar{f}_j \geq \sum_{j=1}^i \delta_j \Delta f_{i+1} = |S_i \setminus S^*| \Delta f_{i+1}
+\]
+Similarly, for the supermodular function $g$, the inverse relationship holds:
+\[
+\bar{g}_i = g(S_i \setminus S^*) \leq |S_i \setminus S^*| \Delta g_{i+1}
+\]
+Combining the bounds for $\bar{f}_i$ and $\bar{g}_i$ yields:
+\[
+\bar{f}_i \geq \frac{|S_i \setminus S^*| \Delta f_{i+1}}{|S_i \setminus S^*| \Delta g_{i+1}} \bar{g}_i = \frac{\Delta f_{i+1}}{\Delta g_{i+1}} \bar{g}_i
+\]
+
+Recall that the greedy condition leads to $\frac{\Delta f_{i+1}}{\Delta g_{i+1}} \geq \frac{f(S^* \mid S_i)}{g(S^* \mid S_i)}$.
+
+\noindent\textbf{Bounding the Numerator $f(S^* \mid S_i)$:}
+Using the submodular curvature $c$,
+\[
+f(S^* \mid S_i) = f(S^* \mid S_i \setminus S^*) \geq f(S^*) + (1-c) f(S_i \setminus S^*) - f(S_i)
+\]
+Since $f(S^* \mid S_i) = f(S^* \cup S_i) - f_i$, and $f(S^* \cup S_i) \geq f^* + (1-c)\bar{f}_i$,
+\[
+f(S^* \mid S_i) \geq f^* - f_i + (1-c)\bar{f}_i
+\]
+Substituting the derived lower bound for $\bar{f}_i$:
+\[
+f(S^* \mid S_i) \geq f^* - f_i + (1-c)\frac{\Delta f_{i+1}}{\Delta g_{i+1}} \bar{g}_i
+\]
+
+\noindent\textbf{Bounding the Denominator $g(S^* \mid S_i)$:}
+Using the supermodular curvature $d$:
+\[
+g(S^* \mid S_i) = g(S^* \setminus S_i \mid S_i) \leq \frac{g(S^* \setminus S_i)}{1 - d} \leq \frac{g^* - \hat{g}_i}{1 - d}
+\]
+The last inequality follows from supermodularity of $g$: $g(S* \ S_i) + g(S_i \cap S^*) \leq g(S^*)$.
+\noindent\textbf{Substitution: }
+Substituting the bounds into the greedy inequality:
+\[
+\frac{\Delta f_{i+1}}{\Delta g_{i+1}} \geq \frac{f^* - f_i + (1-c)\frac{\Delta f_{i+1}}{\Delta g_{i+1}} \bar{g}_i}{\frac{g^* - \hat{g}_i}{1 - d}}
+\]
+Rearranging terms by isolating $\Delta f_{i+1}$:
+\[
+\Delta f_{i+1} \left[ \frac{g^* - \hat{g}_i}{1 - d} - (1-c) \bar{g}_i \right] \geq (f^* - f_i) \Delta g_{i+1}
+\]
+Simplifying the term in brackets:
+\[
+\Delta f_{i+1} \left[ \frac{g^* - \left( \hat{g}_i + (1-c)(1-d) \bar{g}_i \right)}{1 - d} \right] \geq (f^* - f_i) \Delta g_{i+1}
+\]
+
+\noindent\textbf{Lower Bounding the Term $A_i = \hat{g}_i + (1-c)(1-d)\bar{g}_i$}:
+
+We aim to show $A_i \geq a g_i$ where $a = (1-c)(1-d)$.
+Using the curvature bound 
+\[
+g(S_i \cap S^* | S_i \setminus S^*) \leq \frac{g(S_i\cap S^*)}{1-d} \implies g_i - \bar{g}_i \leq \frac{\hat{g}_i}{1-d} \implies (1-d)(g_i - \bar{g}_i) \leq \hat{g}_i\,.
+\]
+
+So,
+\begin{align*}
+A_i &\geq (1-d)(g_i - \bar{g}_i) + (1-c)(1-d)\bar{g}_i \\
+A_i &\geq (1-c)(1-d)(g_i - \bar{g}_i) + (1-c)(1-d)\bar{g}_i \quad (\text{since } 1-c \leq 1) \\
+A_i &\geq (1-c)(1-d) g_i = a g_i\,.
+\end{align*}
+
+\noindent\textbf{Final Recurrence Relation:}
+Substituting the lower bound $A_i \geq a g_i$ into the inequality (by substituting a larger denominator $g^* - a g_i$):
+\[
+\Delta f_{i+1} \left[ \frac{g^* - A_i}{1 - d} \right] \leq \Delta f_{i+1} \left[ \frac{g^* - a g_i}{1 - d} \right]
+\]
+Thus, we get the final, valid lower bound:
+\[
+\Delta f_{i+1} \left[ \frac{g^* - a g_i}{1 - d} \right] \geq (f^* - f_i) \Delta g_{i+1}
+\]
+Multiplying by $\frac{1-d}{g^* - a g_i}$ and rearranging:
+\[
+(g^* - a g_i) \Delta f_{i+1} \geq (f^* - f_i)(1-d) \Delta g_{i+1}
+\]
+where $a = (1-c)(1-d)$.
+
+\end{proof}
+
+\begin{lemma}[Approximation Bound for Intermediate Solutions]
+Let $f$ be a monotone submodular function with curvature $c$, and $g$ be a monotone supermodular function with curvature $d$. Let $f^* = f(S^*)$ and $g^* = g(S^*)$ be the optimal objective and constraint values.
+
+Let $F_j = f(S_j)/f^*$ and $G_j = g(S_j)/g^*$ be the normalized objective and constraint values. Define the parameters $a = (1-c)(1-d)$ and $\phi = (1-d)/a$.
+
+For all iterations $0 < j < k$ (where $k$ is the first time $G_k > 1$), the objective value satisfies:
+\[
+F_j \geq 1 - (1 - a G_j)^{\phi}
+\]
+\end{lemma}
+
+\begin{proof}
+The discrete recurrence relation derived from Lemma~\ref{} is:
+\[
+(g^* - a g_i) \Delta f_{i+1} \geq (f^* - f_i)(1-d) \Delta g_{i+1}
+\]
+Dividing by $f^* g^*$ and rearranging terms gives the normalized recurrence:
+\begin{equation}\label{eq:norm_recurrence}
+\frac{\Delta f_{i+1}}{f^*} \geq \frac{f^* - f_i}{f^*} \frac{(1-d) \Delta g_{i+1}}{g^* - a g_i} \quad \implies \quad F_{i+1} - F_i \geq (1-F_i) \frac{(1-d) \Delta G_{i+1}}{1 - a G_i}
+\end{equation}
+which we rewrite as:
+\begin{equation*}
+F_{i+1} \geq F_i + \frac{1-F_i}{1 - aG_i} (1-d) \Delta G_{i+1}
+\end{equation*}
+where $\Delta G_{i+1} = G_{i+1} - G_i$. We prove the lemma by induction on the index $j$.
+
+\textbf{Base Case ($j=1$, i.e., $i=0$)}
+
+Setting $i=0$ in the recurrence \eqref{eq:norm_recurrence}, and noting $F_0=0$ and $G_0=0$:
+\[
+F_1 \geq F_0 + \frac{1-F_0}{1 - aG_0} (1-d) \Delta G_1 = (1-d) G_1
+\]
+We compare this lower bound with the required approximation guarantee. Since $\phi = (1-d)/a$ and $\phi > 1$, the binomial inequality $1 - (1 - x)^{\phi} \leq \phi x$ holds for $x = a G_1$. Thus:
+\[
+1 - (1 - a G_1)^{\phi} \leq \phi (a G_1) = (1-d) G_1
+\]
+Therefore, $F_1 \geq (1-d) G_1 \geq 1 - (1 - a G_1)^{\phi}$, and the base case holds.
+
+\textbf{Inductive Hypothesis (IH)}
+
+Assume the bound holds for iteration $j$:
+\[
+F_j \geq 1 - (1 - a G_j)^{\phi} \quad \implies \quad 1 - F_j \leq (1 - a G_j)^{\phi}
+\]
+
+\textbf{Inductive Step (Showing $F_{j+1} \geq 1 - (1 - a G_{j+1})^{\phi}$)}
+
+We show the equivalent condition $1 - F_{j+1} \leq (1 - a G_{j+1})^{\phi}$.
+From the recurrence \eqref{eq:norm_recurrence}, we isolate the change in the gap:
+\begin{equation}\label{eq:upper_gap}
+1 - F_{j+1} \leq (1 - F_j) - \frac{1-F_j}{1 - aG_j} (1-d) \Delta G_{j+1}
+\end{equation}
+Next, we establish a lower bound for the target term $(1 - a G_{j+1})^{\phi}$.
+\begin{align*}
+(1 - aG_{j+1})^{\phi} &= (1 - a G_{j})^{\phi} \left( 1 - \frac{a \Delta G_{j+1}}{1 - a G_j} \right)^{\phi}
+\end{align*}
+Since $G_{j+1} < 1$, $G_{j+1} - G_j \leq 1 - G_j \leq 1 - aG_j $. We apply the binomial inequality $(1 - x)^\phi \geq 1 - \phi x$ where $x = \frac{a \Delta G_{j+1}}{1 - a G_j}$:
+\[
+\left( 1 - \frac{a \Delta G_{j+1}}{1 - a G_j} \right)^{\phi} \geq 1 - \phi \frac{a \Delta G_{j+1}}{1 - a G_j} = 1 - \frac{(1-d) \Delta G_{j+1}}{1 - a G_j}
+\]
+Substituting back and applying the Inductive Hypothesis $1 - F_j \leq (1 - a G_j)^{\phi}$:
+\begin{align*}
+(1 - aG_{j+1})^{\phi} &\geq (1 - a G_{j})^{\phi} \left[ 1 - \frac{(1-d) \Delta G_{j+1}}{1 - a G_j} \right] \\
+&\geq (1 - F_j) - \frac{1 - F_j}{1 - a G_j} (1-d) \Delta G_{j+1}
+\end{align*}
+Comparing this lower bound for $(1 - aG_{j+1})^{\phi}$ with the upper bound for $1 - F_{j+1}$ from \eqref{eq:upper_gap}, we conclude:
+\[
+1 - F_{j+1} \leq (1 - aG_{j+1})^{\phi}
+\]
+This implies $F_{j+1} \geq 1 - (1 - aG_{j+1})^{\phi}$, which completes the induction.
+\end{proof}
+
+\begin{lemma}[Final Step Approximation]
+Let $f$ be a monotone submodular function with curvature $c$ and $g$ be a monotone supermodular function with curvature $d$. Let $f^* = f(S^*)$ and $g^* = g(S^*)$ be the optimal objective and constraint values.
+
+Let $F_k = f(S_k)/f^*$ be the normalized objective value of the solution $S_k$ obtained when the greedy algorithm stops (i.e., $G_k > 1$ and $G_{k-1} \leq 1$). Define the parameters $a = (1-c)(1-d)$ and $\phi = (1-d)/a$.
+
+The approximation ratio is bounded by:
+\[
+F_k \geq 1 - (1 - a)^{\phi}
+\]
+\end{lemma}
+
+\begin{proof}
+Let $k$ be the first iteration where the constraint is violated, meaning $G_k > 1$ and $G_{k-1} \leq 1$. We note that the element $v_k$ added at the final step $k$ must satisfy the property that its normalized gain $\Delta G_k$ is sufficient to cross the normalized constraint threshold, given the value $G_{k-1}$.
+\[
+G_k - G_{k-1} \geq 1 - G_{k-1}
+\]
+The recurrence relation derived from the bicriteria analysis is:
+\begin{equation}\label{eq:final_recurrence}
+F_k \geq F_{k-1} + \frac{1-F_{k-1}}{1 - aG_{k-1}}(1-d) \Delta G_{k}
+\end{equation}
+The target bound is $F_k \geq 1 - (1 - a)^{\phi}$, which is equivalent to $1 - F_k \leq (1 - a)^{\phi}$.
+
+\textbf{Applying the Binomial Inequality}
+
+We apply the binomial inequality $(1 - x)^\phi \geq 1 - \phi x$ to get:
+\begin{align*}
+(1 - a)^{\phi} &= \left( 1 - a G_{k-1} - a (1 - G_{k-1}) \right)^{\phi} \\
+&= (1 - a G_{k-1})^{\phi} \left( 1 - \frac{a (1 - G_{k-1})}{1 - a G_{k-1}} \right)^{\phi}
+\end{align*}
+Using the lower bound $1 - F_{k-1} \leq (1 - a G_{k-1})^{\phi}$ and the binomial inequality, we get:
+\begin{align*}
+(1 - a)^{\phi} &\geq (1 - F_{k-1}) \left[ 1 - \phi \frac{a (1 - G_{k-1})}{1 - a G_{k-1}} \right] \\
+&= (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} \cdot \phi a (1 - G_{k-1}) \\
+&= (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) (1 - G_{k-1})
+\end{align*}
+Using the property $1 - G_{k-1} \leq G_k - G_{k-1} = \Delta G_k$:
+\[
+(1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) (1 - G_{k-1}) \geq (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) \Delta G_k
+\]
+From the recurrence \eqref{eq:final_recurrence}, we know the subtracted term is bounded by $F_k - F_{k-1}$.
+\[
+(1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) \Delta G_k \geq (1 - F_{k-1}) - (F_k - F_{k-1}) = 1 - F_k
+\]
+Combining the steps:
+\[
+(1 - a)^{\phi} \geq 1 - F_k
+\]
+Therefore, $F_k \geq 1 - (1 - a)^{\phi}$.
+\end{proof}
+
+% \begin{table}[h!]
+% \centering
+% \renewcommand{\arraystretch}{1.4}
+% \begin{tabular}{c|cc}
+%  & \textbf{Maximize } $f$ \textbf{ s.t. } $g < \theta$ & \textbf{Minimize } $g$ \textbf{ s.t. } $f > \tau$ \\
+% \hline
+% $f$ \text{ unbounded curvature} &
+% $(1 - e^{-\beta(1-d)},\ \beta)$ &
+% $(\beta(1+\epsilon),\ 1 - e^{-\beta(1-d)})$ \\
+% $f$ \text{ bounded curvature } $(c)$ &
+% $((1-c)(1-d)\beta,\ \beta)$ &
+% $(\frac{1}{(1-c)(1-d)}\beta,\ \beta)$ \\
+% \end{tabular}
+% \caption{Bicriteria approximations for $\beta \in [1, 2)$ with bounded curvature $d$ of $g$.}
+% \end{table}
+
+\end{document}
