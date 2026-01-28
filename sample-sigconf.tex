@@ -184,13 +184,13 @@
 %% A "teaser" image appears between the author and affiliation
 %% information and the body of the document, and typically spans the
 %% page.
-\begin{teaserfigure}
-  \includegraphics[width=\textwidth]{sampleteaser}
-  \caption{Seattle Mariners at Spring Training, 2010.}
-  \Description{Enjoying the baseball game from the third-base
-  seats. Ichiro Suzuki preparing to bat.}
-  \label{fig:teaser}
-\end{teaserfigure}
+% \begin{teaserfigure}
+%   \includegraphics[width=\textwidth]{sampleteaser}
+%   \caption{Seattle Mariners at Spring Training, 2010.}
+%   \Description{Enjoying the baseball game from the third-base
+%   seats. Ichiro Suzuki preparing to bat.}
+%   \label{fig:teaser}
+% \end{teaserfigure}
 
 \received{20 February 2007}
 \received[revised]{12 March 2009}
@@ -207,16 +207,20 @@
 We study the problem of maximizing a monotone submodular objective under a supermodular cost constraint. Let $V$ be a finite ground set and consider two set functions
 \[f:2^V\to\mathbb{R}_{\ge0}\quad\text{(normalized, monotone, submodular)},\]
 \[g:2^V\to\mathbb{R}_{\ge0}\quad\text{(normalized, monotone, supermodular)}.\]
-Our primary (primal) problem is
+The key problem we solve is
 \[\max_{S\subseteq V} \; f(S) \quad\text{subject to}\quad g(S) \le \theta,\]
-where $\theta>0$ is a budget. We also consider the dual (covering) variant:
-\[\min_{S\subseteq V} \; g(S) \quad\text{subject to}\quad f(S) \ge \tau,\]
-for a target value $\tau>0$.
+where $\theta>0$ is a budget. 
 
-To obtain tighter guarantees for greedy algorithms we quantify the deviation of $g$ from additivity via its curvature. The curvature of a monotone supermodular function $g$ is
+We consider the case where $g$ has a bounded curvature. We define the curvature of a supermodular function $g$ as
 \[\mathrm{curv}(g)=d\;=\;1-\min_{v,S}\frac{g(v)}{g(v\mid S)}\in[0,1),\]
 so that for every $T,S$ disjoint we have
 \[g(T\mid S) \le \frac{g(T)}{1-d}.\]
+
+The  variant:
+\[\min_{S\subseteq V} \; g(S) \quad\text{subject to}\quad f(S) \ge \tau,\]
+for a target value $\tau>0$.
+
+
 Analogously one may define the curvature $c\in[0,1)$ of a submodular $f$; smaller curvature means closer to linear.
 
 \section{Background}
@@ -232,7 +236,7 @@ The \textit{curvature} of a monotone submodular function $f$ is defined as $c = 
 
 
 \subsection{Submodularity in Machine Learning}
-Submodularity has become a cornerstone in machine learning for tasks involving selection, summarization, and interpretability. For instance, recent work on learning interpretable decision rule sets frames the problem as maximizing a submodular revenue function (capturing coverage) minus a modular cost capturing complexity and errors. Similarly, in the domain of explainable AI, image attribution can be modeled as selecting a subset of regions that provide maximum interpretability scores under a cardinality constraint. These scores often capture submodular properties such as confidence, diversity, and consistency. Furthermore, frameworks like PRISM introduce parameterized submodular information measures, such as Submodular Mutual Information (SMI), to steer subset selection towards specific query sets while maintaining global diversity.
+Submodularity often appears in machine learning for tasks involving selection, summarization, and interpretability. For instance, recent work on learning interpretable decision rule sets frames the problem as maximizing a submodular revenue function (capturing coverage) minus a modular cost capturing complexity and errors. Similarly, in the domain of explainable AI, image attribution can be modeled as selecting a subset of regions that provide maximum interpretability scores under a cardinality constraint. These scores often capture submodular properties such as confidence, diversity, and consistency. Furthermore, frameworks like PRISM introduce parameterized submodular information measures, such as Submodular Mutual Information (SMI), to steer subset selection towards specific query sets while maintaining global diversity.
 
 However, a significant limitation in much of the current literature is the reliance on simple cardinality constraints or linear (modular) cost functions. In many practical scenarios, constraints are inherently non-linear and may exhibit supermodular behavior—where the marginal cost of adding an element increases with the size of the existing set.
 
@@ -389,18 +393,9 @@ Binary-search the budget $B$ and run $\mathcal{A}(B)$: the primal $(\alpha,\beta
 
 \section{Results}
 
-% %%
-% %% The acknowledgments section is defined using the "acks" environment
-% %% (and NOT an unnumbered section). This ensures the proper
-% %% identification of the section in the article metadata, and the
-% %% consistent spelling of the heading.
-% \begin{acks}
-% To Robert, for the bagels and explaining CMYK and color spaces.
-% \end{acks}
 
-%%
-%% The next two lines define the bibliography style to be used, and
-%% the bibliography file.
+
+
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{sample-base}
 
@@ -409,37 +404,11 @@ Binary-search the budget $B$ and run $\mathcal{A}(B)$: the primal $(\alpha,\beta
 %% If your work has an appendix, this is the place to put it.
 \appendix
 
-\section{Research Methods}
+\section{Complete Proofs}
 
-\subsection{Part One}
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi
-malesuada, quam in pulvinar varius, metus nunc fermentum urna, id
-sollicitudin purus odio sit amet enim. Aliquam ullamcorper eu ipsum
-vel mollis. Curabitur quis dictum nisl. Phasellus vel semper risus, et
-lacinia dolor. Integer ultricies commodo sem nec semper.
-
-\subsection{Part Two}
-
-Etiam commodo feugiat nisl pulvinar pellentesque. Etiam auctor sodales
-ligula, non varius nibh pulvinar semper. Suspendisse nec lectus non
-ipsum convallis congue hendrerit vitae sapien. Donec at laoreet
-eros. Vivamus non purus placerat, scelerisque diam eu, cursus
-ante. Etiam aliquam tortor auctor efficitur mattis.
-
-\section{Online Resources}
-
-Nam id fermentum dui. Suspendisse sagittis tortor a nulla mollis, in
-pulvinar ex pretium. Sed interdum orci quis metus euismod, et sagittis
-enim maximus. Vestibulum gravida massa ut felis suscipit
-congue. Quisque mattis elit a risus ultrices commodo venenatis eget
-dui. Etiam sagittis eleifend elementum.
-
-Nam interdum magna at lectus dignissim, ac dignissim lorem
-rhoncus. Maecenas eu arcu ac neque placerat aliquam. Nunc pulvinar
-massa et mattis lacinia.
+\section{Additional Experiments}
 
 \end{document}
-\endinput
+%\endinput
 %%
 %% End of file `sample-sigconf.tex'.
