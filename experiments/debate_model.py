@@ -244,20 +244,26 @@ def group_correct_fraction_from_layers(sel: Iterable[int], answers: np.ndarray, 
         adj_matrices.append(A)
 
     for r in range(rounds):
-        # apply own-sampling vectorized
-        own_mask_r = layers['own_mask'][r]  # shape (m, n)
-        own_mask_sel = own_mask_r[selected, :]  # shape (k, n)
-        if own_mask_sel.any():
-            # set sampled positions to agents' private answers
-            # answers[selected,:] shape (k,n)
-            statuses[own_mask_sel] = answers[selected, :].astype(int)[own_mask_sel]
+        # own_mask_r: shape (m, n); own_mask_sel: (k, n)
+        own_mask_r = layers['own_mask'][r]
+        own_mask_sel = own_mask_r[selected, :]
 
-        # apply peer sampling via matrix multiplication: (A @ statuses) > 0 gives (k,n) mask
+        # apply peer sampling via matrix multiplication: (A @ statuses) gives (k,n) counts from peers
         A = adj_matrices[r]
         if A.any():
-            # use uint8 to reduce memory; multiply A (k,k) with statuses (k,n)
             sampled_counts = A.dot(statuses)  # shape (k,n)
-            sampled_any = sampled_counts > 0
+        else:
+            sampled_counts = np.zeros_like(statuses, dtype=int)
+
+        # include self-contributions only where own_mask_sel is True and the agent was
+        # correct in the previous round. We treat own_mask as a per-question self-link
+        # for that round (so own_mask and peer_choices are the same kind of link).
+        if own_mask_sel.any():
+            sampled_counts += (statuses & own_mask_sel).astype(np.uint8)
+
+        # if any sampled influencer (peers or self when enabled) was correct, become correct
+        sampled_any = sampled_counts > 0
+        if sampled_any.any():
             statuses[sampled_any] = 1
 
     counts = statuses.sum(axis=0)

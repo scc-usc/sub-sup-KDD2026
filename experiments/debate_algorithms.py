@@ -162,55 +162,79 @@ def random_select(n: int, seed: Optional[int] = None) -> List[int]:
 
 
 def exhaustive_optimal(n: int, answers: np.ndarray, rounds: int = 1, alpha: float = 1.0, beta: float = 1.0, threshold_frac: float = 0.5, theta: float = None, o: int = 15, adopt_thresholds: Optional[np.ndarray] = None, g_cost_fn: Optional[Callable[[Iterable[int]], float]] = None, f_set_fn: Optional[Callable[[Iterable[int]], float]] = None, instance: Optional[object] = None) -> List[int]:
-    """Find the optimal subset up to size o under budget theta (brute force).
+    """Simple exhaustive search (bounded) to find optimal subset.
 
-    returns an ordered list (ordered by greedy marginal coverage for the chosen subset).
-    If theta is None it is treated as infinite. If no feasible set found, returns []."""
+    Behavior:
+    - REQUIRE: either `instance` OR BOTH `f_set_fn` and `g_cost_fn` are provided.
+    - Enumerate all subsets up to size `min(o, n)`.
+    - Evaluate cost and coverage (using only the provided functions).
+    - If theta is provided, consider only subsets with cost <= theta.
+    - Among those, pick the subset with maximum coverage f.
+    - Return a greedy ordering of its elements (so prefixes are meaningful).
+    """
+    if instance is None and (f_set_fn is None or g_cost_fn is None):
+        raise ValueError("exhaustive_optimal requires either `instance` or BOTH `f_set_fn` and `g_cost_fn`")
+
     theta_eff = theta if theta is not None else float('inf')
-    best_set = []
-    best_f = -1.0
     idxs = list(range(n))
     max_r = min(o, n)
+
+    combos = []  # list of (subset_tuple, cost, f_val)
     for r in range(1, max_r + 1):
-        if g_cost_fn is not None:
-            g_r = g_cost_fn(list(range(r)))
-        else:
-            g_r = debate_cost(range(r), rounds=rounds, alpha=alpha, beta=beta)
-        if theta is not None and g_r > theta_eff:
-            continue
         for combo in combinations(idxs, r):
-            combo_cost = g_cost_fn(combo) if g_cost_fn is not None else debate_cost(combo, rounds=rounds, alpha=alpha, beta=beta)
-            if combo_cost <= theta_eff:
-                val = f_set_fn(combo) if f_set_fn is not None else group_correct_fraction(combo, answers, threshold_frac=threshold_frac, rounds=rounds, adopt_thresholds=adopt_thresholds)
-                if val > best_f:
-                    best_f = val
-                    best_set = list(combo)
-    if len(best_set) == 0:
+            if instance is not None:
+                cost = instance.g_cost(combo)
+                raw_f = instance.evaluate_set(combo)[0]
+            else:
+                cost = g_cost_fn(combo)
+                raw_f = f_set_fn(combo)
+            # coerce f to scalar if array returned
+            if isinstance(raw_f, np.ndarray):
+                f_val = float(raw_f.mean())
+            else:
+                f_val = float(raw_f)
+            combos.append((tuple(combo), float(cost), f_val))
+
+    if not combos:
         return []
-    # order best_set by greedy marginal coverage (so prefixes are meaningful)
+
+    # filter by theta if provided
+    if theta is not None:
+        combos = [c for c in combos if c[1] <= theta_eff]
+        if not combos:
+            return []
+
+    # pick the subset with max f (tie-breaker: lower cost)
+    combos.sort(key=lambda x: (-x[2], x[1]))
+    best_set = list(combos[0][0])
+
+    # produce greedy ordering of best_set
     order = []
     remaining = set(best_set)
     S = []
     while remaining:
         best_i = None
-        best_gain = -1.0
+        best_gain = -np.inf
         for i in list(remaining):
             if instance is not None:
                 gain = instance.delta_for_addition(S, i)[0]
-            elif f_set_fn is not None:
-                gain = float(f_set_fn(S + [i]) - f_set_fn(S))
             else:
-                gain = float(group_correct_fraction(S + [i], answers, threshold_frac=threshold_frac, rounds=rounds, adopt_thresholds=adopt_thresholds) - group_correct_fraction(S, answers, threshold_frac=threshold_frac, rounds=rounds, adopt_thresholds=adopt_thresholds))
+                raw1 = f_set_fn(S + [i])
+                raw0 = f_set_fn(S)
+                if isinstance(raw1, np.ndarray) or isinstance(raw0, np.ndarray):
+                    gain = float(raw1.mean()) - float(raw0.mean())
+                else:
+                    gain = float(raw1) - float(raw0)
             if gain > best_gain:
                 best_gain = gain
                 best_i = i
         if best_i is None:
-            # arbitrary
             best_i = remaining.pop()
-            order.append(best_i)
-            S.append(best_i)
         else:
             remaining.remove(best_i)
-            order.append(best_i)
-            S.append(best_i)
+        order.append(best_i)
+        S.append(best_i)
+
     return order
+
+

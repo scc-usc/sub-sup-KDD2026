@@ -241,27 +241,51 @@ def random_order(instance: DebateInstance, seed: Optional[int] = None, theta: Op
 
 
 def optimal_bruteforce_up_to_o(instance: DebateInstance, o: int = 15, theta: Optional[float] = None) -> Dict[int, Tuple[float, float, List[int]]]:
-    """Delegate to debate_algorithms.exhaustive_optimal and return dict mapping k -> (best_f, g(k), best_set)."""
-    best_order = da_exhaustive_optimal(
-        instance.m,
-        instance.A,
-        rounds=instance.rounds,
-        alpha=instance.alpha,
-        beta=instance.beta,
-        threshold_frac=instance.threshold_frac,
-        theta=theta,
-        o=o,
-        adopt_thresholds=instance.adopt_thresholds,
-        g_cost_fn=instance.g_cost,
-        f_set_fn=lambda sel: instance.evaluate_set(sel)[0],
-        instance=instance,
-    )
-    # the exhaustive returns an ordered list for the best set (or []) — produce per-k entries by prefixes
+    """Compute the optimal subsets based on cost thresholds.
+
+    Enumerate all subsets up to size min(o, m), compute f and g, filter to g <= theta if theta provided.
+    Divide the cost range into 'o' thresholds, find the subset with highest f for each threshold (<= threshold).
+    Return dict mapping threshold index (0 to o-1) to (best_f, g, best_subset).
+    """
+    m = instance.m
+    max_size = min(o, m)
+    from itertools import combinations
+    import numpy as np
+
+    # collect all subsets up to size max_size
+    combos = []
+    for k in range(1, max_size + 1):
+        for combo in combinations(range(m), k):
+            combo_list = list(combo)
+            f, g = instance.evaluate_set(combo_list)
+            combos.append((combo_list, f, g))
+
+    # filter by theta if provided
+    if theta is not None:
+        combos = [(s, f, g) for s, f, g in combos if g <= theta]
+
+    if not combos:
+        return {}
+
+    # find cost range
+    costs = [g for _, _, g in combos]
+    min_g = min(costs)
+    max_g = max(costs)
+    if min_g == max_g:
+        thresholds = [max_g]
+    else:
+        thresholds = np.linspace(min_g, max_g, o + 1)[1:].tolist()
+
     results = {}
-    for k in range(1, len(best_order) + 1):
-        subset = best_order[:k]
-        f, g = instance.evaluate_set(subset)
-        results[k] = (f, g, list(subset))
+    for idx, thr in enumerate(thresholds):
+        candidates = [(s, f, g) for s, f, g in combos if g <= thr]
+        if not candidates:
+            continue
+        # pick the one with max f, tie-breaker lower g
+        candidates.sort(key=lambda x: (-x[1], x[2]))
+        best_s, best_f, best_g = candidates[0]
+        results[idx] = (best_f, best_g, best_s)
+
     return results
 
 
