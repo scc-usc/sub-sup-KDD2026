@@ -1,56 +1,5 @@
-\documentclass[12pt]{article}
-\usepackage{amsmath, amssymb, amsthm}
-\usepackage{fullpage}
-\usepackage{algorithm}
-\usepackage{algorithmic}
 
-\title{Bicriteria Approximation for Submodular Maximization under Supermodular Cost with Curvature}
-\author{}
-\date{}
-
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-
-\begin{document}
-\maketitle
-
-\subsection*{Problem Setup}
-
-Let $f: 2^V \to \mathbb{R}_{\geq 0}$ be a normalized, monotone submodular function, and let $g: 2^V \to \mathbb{R}_{\geq 0}$ be a normalized, monotone supermodular function.
-
-Define the curvature of $g$ as
-\begin{equation}
-\text{curv}(g) = d = 1 - \min_{T, S, g(T) \geq g(S)} \frac{g(T)}{g(T \mid S)} \in [0,1].
-\end{equation}
-% i.e., 
-% \begin{equation}
-%     g(v \mid S) \leq \frac{g(v)}{1-d}\,.
-% \end{equation}
-
-% It follows that 
-% \begin{equation}
-%     g(T \mid S) \leq \frac{g(T)}{1-d}\,.
-% \end{equation}
-
-% To see this, assume it is true for some disjoint sets $T_1$ and $T_2$ (true by definition for singletons). We can show that it is true for $T_1 \cup T2$:
-% \begin{equation}
-%     g(T_1 \cup T_2 | S)  = g(T_1 | S \cup T_2) + g (T_2 |S) \leq \frac{g(T_1)}{1-d} + \frac{g(T_2)}{1-d} \leq \frac{g(T_1 \cup T_2)}{1-d}\,,
-% \end{equation}
-% where the last inequality follows from the supermodularity of g.
-
-We aim to solve the problem:
-\begin{equation}
-\max_{S \subseteq V} f(S) \quad \text{subject to} \quad g(S) \leq \theta.
-\end{equation}
-
-\subsection*{Greedy Algorithm}
-
-The greedy algorithm initializes $S_0 = \emptyset$ and iteratively adds
-\begin{equation}
-v_{i+1} = \arg\max_{v \notin S_i} \frac{f(v \mid S_i)}{g(v \mid S_i)}, \quad S_{i+1} = S_i \cup \{v_{i+1}\},
-\end{equation}
-until $g(S_{i+1}) > \theta$, and returns $S_k = S_i+1$.
+\section{Complete Proofs}
 
 \subsection*{Main Theorem}
 
@@ -189,7 +138,7 @@ Therefore, $f(S_k) \geq \left(1 - e^{-(1-d)}\right)f(S^*)$ and $g(S_k) \leq \fra
 
 The proof follows from the fact that $\tilde{g}_i = (1-d)\frac{g(S_i)}{g(S^*)} \geq (1-d)\frac{\beta \theta}{\theta} = \beta(1-d)$.
 
-On the other hand, we use the strong curvature bound $d'$, then $g(S^*|S_i) \leq \frac{g(S^*)}{1-d'}$ holds for all $S_i$. As a result, we can continue the greedy algorithm beyond the constraint and continue to improve the approximation factor at the cost of higher constraint violations.
+On the other hand, if we use the strong curvature bound $d'$, then $g(S^*|S_i) \leq \frac{g(S^*)}{1-d'}$ holds for all $S_i$. As a result, we can continue the greedy algorithm beyond the constraint and continue to improve the approximation factor at the cost of higher constraint violations.
 
 \begin{corollary}
         If $g(S_i) = \beta \theta$, then the greedy algorithm at step $i$ results in a $\left(1-e^{-\beta(1-d')}, \beta \right)$ approximation $\forall \beta$.
@@ -214,7 +163,116 @@ On the other hand, we use the strong curvature bound $d'$, then $g(S^*|S_i) \leq
     \label{tab:placeholder}
 \end{table}
 
-\subsection*{The Dual Problem}
+
+\section*{Tightness of Greedy for Supermodular Constraints}
+
+\begin{theorem}
+For any curvature $d \in [0, 1)$, there exists an instance of non-negative monotone submodular maximization with a supermodular knapsack constraint of curvature $d$, such that the approximation ratio of the Greedy algorithm is arbotrarily close to $1 - e^{-(1-d)}$.
+\end{theorem}
+
+\begin{figure*}
+    \includegraphics[width=0.8\textwidth]{figures/tightness.png}
+    \caption{Instance of max cover with supermodular cost.}
+    \label{fig:tightness}
+\end{figure*}
+
+\begin{proof}
+
+\subsection*{1. Instance Definition}
+
+Consider the max-cover where we wish to cover maximum number of elements by selecting subsets from a given collections while keeping the cost under $k$. For a given $d \in [0, 1)$, we define a positive integer $k'$ obtained from some function of $k$ and $d$. We will later find an appropriate choice of $k'$.
+
+We create an instance of this problem as shown in Figure~\ref{fig:tightness}.It consists of subcollection $V$ with subsets $\{v_1, \dots, v_{k'}\}$, subcollection $O$ with subsets $\{o_1, \dots, o_{k}\}$, and a subset $u$.
+
+\paragraph{The Submodular Coverage Function $f$:}
+Let $f(S) = |\bigcup_{s \in S} s|$ be the set coverage function. Based on our construction:
+\[
+f(v_i) = k\cdot k^{k'-i} \cdot (k-1)^{i-1} = k^{k'-(i-1)} \cdot (k-1)^{i-1},
+\]
+\[
+f(u) = (k-1)^{k'} - 1\,,
+\]
+and
+\begin{align*}
+f(o_i) &= \sum_{i=1}^{k'} k^{k'-i} \cdot (k-1)^{i-1} + (k-1)^{k'}-1 \\
+&= (k - (k-1))\sum_{i=1}^{k'} k^{k'-i} \cdot (k-1)^{i-1} + (k-1)^{k'}-1 \\
+&= k^{k'} - (k-1)^{k'} + (k-1)^{k'} - 1 =  k^{k'} - 1\,.
+\end{align*}
+
+
+\paragraph{The Supermodular Cost Function $g$, and choice of $k'$:}
+We define a cost function $g: 2^{\mathcal{O} \cup \mathcal{G}} \to \mathbb{R}_{\geq 0}$ with a budget $B = k$. The individual costs are:
+\begin{align*}
+g(o_j) &= 1 \quad \forall o_j \\
+g(v_i) &= 1 \quad \forall v_i \\
+g(u) &= \infty
+\end{align*}
+Due to $g(u)=\infty$, $u$ can never be selected by an algorithm.  The function $g$ is modular for all subsets $S \subseteq \mathcal{G}$ (i.e., $g(S) = |S|$). However, we introduce a supermodular ``jump'' when mixing sets. For the specific set $V_{k'} = \{v_1, \dots, v_{k'}\}$, and any $o_j \in \mathcal{O}$, we define:
+\[
+g(o_j \cup V_{k'}) = k + \epsilon
+\]
+where $\epsilon > 0$ is a small constant. As a result, the curvature of $g$ is
+\begin{align}
+    d &= 1 - \frac{g(V_{k'})}{g(V_{k'}|o_j)} = 1 - \frac{k'}{k+\epsilon - 1} \nonumber \\
+    \implies k' = (k+\epsilon)(1-d)\,.
+\end{align}
+Note that for any $d$ and large enough integer $k$, we can choose a small epsilon so that $k'$ is an integer.
+
+\paragraph{Execution of the Greedy Algorithm}
+
+The Greedy algorithm iteratively selects the element $s$ maximizing the ratio $\rho(s) = \frac{\Delta f(s)}{\Delta g(s)}$.
+We will show that the greedy algorithm will pick $v_1, v_2, \dots, v_{k'}$. For the first pick, 
+
+\[
+f(v_1) = k^{k'}, g(o_i) = k^{k'} - 1\,.
+\]
+So, $v_1$ is selected.
+At step $i>1$, assume the greedy set already prepared is $V_{i-1} = \{v_1, v_2, \dots, v_{i-1}\}$. 
+
+\noindent\textbf{Candidate $v_i$:} The marginal gain is
+    $f(v_i | V_{i-1}) = k^{k'-(i-1)} \cdot (k-1)^{i-1}$ and at marginal cost 1.
+
+\noindent \textbf{Candidate $o_j$:} 
+    The best that $o_j$ additionally covers is the remaining uncovered elements in $o_j$. This is
+    \begin{align*}
+    f(o_j|V_{i-1}) &=\sum_{l=i}^{k'} k^{k'-l}(k-1)^{l-1} + (k-1)^{k'-1} - 1 \\
+    &= (k-1)^{i-1}\sum_{l=1}^{k'-(i-1)} k^{k'-(i-1) - l}(k-1)^{l-1} + (k-1)^{k'-1} - 1 \\
+    &=(k-1)^{i-1} \left( k^{k'-(i-1)} - (k-1)^{k' - (i-1)}\right) + (k-1)^{k'-1} - 1 \\
+    &= k^{k' - (i-1)} (k-1)^{i-1} - 1\,.
+    \end{align*}
+
+Comparing the two, it follows that at iteration $i$ of the the greedy algorithm, it must select $v_i$.
+
+After $k'$ steps, the total cost incurred is $g(V_{k'}) = k'$. The remaining budget is $k - k'$.
+
+We show that greedy must stop at this point. The only potential candidates are $u$ and one of $o_j$. Greedy can never select $u$ due to inifnite cost. So the only other option is $o_j$ for any $j$.
+But $g(V_{k'} \cup o_j) = k + \epsilon$, violating the bound. 
+
+Therefore, the total coverage achieved by greedy is
+\begin{align*}
+    f(V_{k'}) &= \sum_{i=1}^{k'} k^{k'-(i-1)} \cdot (k-1)^{i-1} \\
+    &= k^{k'}\sum_{i=1}^{k'} \left( 1 -1/k\right)^{i-1} = k^{k'+1}\left( 1 - (1-1/k)^{k'}\right)\,.
+\end{align*}
+And the optimal coverage obtained by $S^* = {o_1, o_2, \dots, o_k}$ is
+\begin{equation}
+  f(S^*)  = k\cdot f(o_1) = k\cdot \left(k^{k'} - 1\right) = k^{k'+1}(1-1/k)
+\end{equation}
+Therefore, the approximation ratio of greedy is
+\begin{align*}
+    \frac{f(V_{k})}{f(S^*)} 
+    &= \frac{k^{k'+1}\left( 1 - (1-1/k)^{k'}\right)}{k\cdot \left(k^{k'} - 1 \right) = k^{k'+1}(1-1/k)} \\
+    &= \frac{ 1 - (1-1/k)^{k'} }{1- 1/k}
+\end{align*}
+Taking the limit as $k$ approaches $\infty$, we get
+\begin{equation}
+    \frac{f(V_{k})}{f(S^*)} = 1 - e^{-k'/k} = 1 - e^{-(k+\epsilon)(1-d)/k} \approx 1 - e^{-(1-d)} + \epsilon'\,,
+\end{equation}
+where $\epsilon'$ can be made arbitrarily close to zero by choosing a large $k$.
+\end{proof}
+
+
+
+\subsection{The Dual Problem}
 
 \begin{theorem}[Dual $(\beta(1+\varepsilon/B^*),\alpha)$-approximation]
 Let $f:2^V\to\mathbb{R}_+$ be a nondecreasing submodular function and
@@ -276,7 +334,7 @@ f(S_1)\ge\alpha\tau, \qquad g(S_1)\le \beta\Big(1+\frac{\varepsilon}{B^*}\Big)B^
 which gives a $(\beta(1+\varepsilon/B^*),\alpha)$-approximation for the dual problem.
 \end{proof}
 
-\subsection*{With Curvature of $f$}
+\subsection{With Curvature of $f$}
 
 \begin{theorem}[Bicriteria Approximation with Curvature of $f$]
 Let $f$ be a monotone submodular function with curvature
@@ -423,7 +481,7 @@ The discrete recurrence relation derived from Lemma~\ref{} is:
 \end{equation}
 Dividing by $f^* g^*$ and rearranging terms gives the normalized recurrence:
 \begin{equation}\label{eq:norm_recurrence}
-\frac{\Delta f_{i+1}}{f^*} \geq \frac{f^* - f_i}{f^*} \frac{(1-d) \Delta g_{i+1}}{g^* - a g_i} \quad \implies \quad F_{i+1} - F_i \geq (1-F_i) \frac{(1-d) \Delta G_{i+1}}{1 - a G_i}
+\frac{\Delta f_{i+1}}{f^*} \geq \frac{f^* - f_i}{f^*} \frac{(1-d) \Delta g_{i+1}}{g^* - a g_i}  \implies  F_{i+1} - F_i \geq (1-F_i) \frac{(1-d) \Delta G_{i+1}}{1 - a G_i}
 \end{equation}
 which we rewrite as:
 \begin{equation*}
@@ -511,7 +569,7 @@ Using the lower bound $1 - F_{k-1} \leq (1 - a G_{k-1})^{\phi}$ and the binomial
 &= (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} \cdot \phi a (1 - G_{k-1}) \\
 &= (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) (1 - G_{k-1})
 \end{align*}
-Using the property $1 - G_{k-1} \leq G_k - G_{k-1} = \Delta G_k$:
+Using the property $1 - G_{k-1} \geq G_k - G_{k-1} = \Delta G_k$:
 \begin{equation}
 (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) (1 - G_{k-1}) \geq (1 - F_{k-1}) - \frac{1 - F_{k-1}}{1 - a G_{k-1}} (1 - d) \Delta G_k
 \end{equation}
@@ -528,20 +586,6 @@ Therefore, $F_k \geq 1 - (1 - a)^{\phi}$.
 
 Combining Lemmas~\ref{lem:curv_recur},~\ref{lem:curv_interm_soln} and~\ref{lem:curv:final_soln}, we get the approximation ratio for $S_k$, the set obtained when greedy first exceeds $g^*$ as $\left(1 - (1-c)(1-d) \right)^\frac{1}{1-c}$.
 
-% \begin{table}[h!]
-% \centering
-% \renewcommand{\arraystretch}{1.4}
-% \begin{tabular}{c|cc}
-%  & \textbf{Maximize } $f$ \textbf{ s.t. } $g < \theta$ & \textbf{Minimize } $g$ \textbf{ s.t. } $f > \tau$ \\
-% \hline
-% $f$ \text{ unbounded curvature} &
-% $(1 - e^{-\beta(1-d)},\ \beta)$ &
-% $(\beta(1+\epsilon),\ 1 - e^{-\beta(1-d)})$ \\
-% $f$ \text{ bounded curvature } $(c)$ &
-% $((1-c)(1-d)\beta,\ \beta)$ &
-% $(\frac{1}{(1-c)(1-d)}\beta,\ \beta)$ \\
-% \end{tabular}
-% \caption{Bicriteria approximations for $\beta \in [1, 2)$ with bounded curvature $d$ of $g$.}
-% \end{table}
 
-\end{document}
+\section{Details of Experiments}
+

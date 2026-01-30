@@ -117,7 +117,7 @@
 %%
 %% The "title" command has an optional parameter,
 %% allowing the author to define a "short title" to be used in page headers.
-\title{The Name of the Title Is Hope}
+\title{Submodular Maximization under Supermodular Constraint: Greedy Guarantees}
 
 %%
 %% The "author" command and its associated commands are used to define
@@ -211,40 +211,54 @@ The key problem we solve is
 \[\max_{S\subseteq V} \; f(S) \quad\text{subject to}\quad g(S) \le \theta,\]
 where $\theta>0$ is a budget. 
 
-We consider the case where $g$ has a bounded curvature. We define the curvature of a supermodular function $g$ as
-\[\mathrm{curv}(g)=d\;=\;1-\min_{v,S}\frac{g(v)}{g(v\mid S)}\in[0,1),\]
-so that for every $T,S$ disjoint we have
-\[g(T\mid S) \le \frac{g(T)}{1-d}.\]
+We consider the case where $g$ has a bounded curvature. We define the curvature $d$ of a supermodular function $g$ as
 
-The  variant:
+\[d = 1 - \min_{g(T)>g(S)} \frac{g(T)}{g(T \mid S)}.\]
+
+This is a weaker restriction than previously studied notions of curvature for supermodular functions where the minimum is taken over $g(v)/g(v \mid S)$ over all elements $v$ and sets $S$. See section~\ref{} for details. Intuitively, smaller curvature means closer to linear; if $d=0$ then $g$ is modular (linear) and if $d$ approaches $1$ then the "synergy" or "interference" effects in the cost function become more pronounced.
+
+We also define the dual problem of minimizing a supermodular cost subject to submodular coverage constraint:
 \[\min_{S\subseteq V} \; g(S) \quad\text{subject to}\quad f(S) \ge \tau,\]
 for a target value $\tau>0$.
 
-
-Analogously one may define the curvature $c\in[0,1)$ of a submodular $f$; smaller curvature means closer to linear.
+We further analyze the case where the function $f$ also has bounded curvature
 
 \section{Background}
 
 \subsection{Definitions and Properties}
+\subsubsection{Submodular and Supermodular Functions}
 A set function $f:2^V \to \mathbb{R}$ is \textit{submodular} if for every $A \subseteq B \subseteq V$ and $e \in V \setminus B$, it satisfies the property of diminishing marginal returns:
 \[ f(A \cup \{e\}) - f(A) \ge f(B \cup \{e\}) - f(B). \]
-Equivalently, $f$ is submodular if for all $S, T \subseteq V$, $f(S \cup T) + f(S \cap T) \le f(S) + f(T)$. A function $g$ is \textit{supermodular} if $-g$ is submodular, which implies that for $A \subseteq B \subseteq V$ and $e \in V \setminus B$:
-\[ g(A \cup \{e\}) - g(A) \le g(B \cup \{e\}) - g(B). \]
-In this work, we focus on functions that are \textit{monotone} ($f(A) \le f(B)$ for $A \subseteq B$) and \textit{normalized} ($f(\varnothing)=0, g(\varnothing)=0$).
+Equivalently, $f$ is submodular if for all $S, T \subseteq V$, $f(S \cup T) + f(S \cap T) \le f(S) + f(T)$. 
 
-The \textit{curvature} of a monotone submodular function $f$ is defined as $c = 1 - \min_{v \in V} \frac{f(v | V \setminus \{v\})}{f(v)}$. If $c=0$, the function is modular (linear). For a monotone supermodular function $g$, the curvature $d$ (as defined in Section 1.1) captures how far $g$ is from being modular. Specifically, if $g$ is modular, $d=0$ and the marginal cost of an element is independent of the current set. As $d$ approach $1$, the "synergy" or "interference" effects in the cost function become more pronounced.
+A function $g$ is \textit{supermodular} if for $A \subseteq B \subseteq V$ and $e \in V \setminus B$:
+\[ g(A \cup \{e\}) - g(A) \le g(B \cup \{e\}) - g(B). \]
+In this work, we focus on functions that are \textit{monotone} ($f(A) \le f(B)$ for $A \subseteq B$) and \textit{gorunded} ($f(\varnothing)=0, g(\varnothing)=0$).
+
+
+\subsubsection{Curvature} We define the \textit{curvature} of a monotone supermodular function $g$ as defined as $d = 1 - \min_{g(T)\geq g(S)} \frac{g(T | S}{g(T)}$. The value of $d$ lies in $[0, 1]$, if $d=0$, the function is modular. In work~\cite{}, curvature is defined as $d' = 1 - \min_{v, S} \frac{g(v)}{g(v | S)}$. Our definition is more general since $d \leq d'$, allowing for a broader class of supermodular functions to be analyzed. As an example, consider the function $g(S) = |S|^2$. Based on our definition:
+\begin{align*}
+  \min_{g(T) \geq g(S)} \frac{g(T)}{g(T | S)}
+  &\geq \min_{g(T) \geq g(S)} \frac{|T|^2}{( (|T|+|S|)^2 - |S|^2 )}  \\
+  &\geq\min_{n \geq 1} \frac{n^2}{((2n)^2 - (n)^2)} \\
+  &\geq 1/3.
+\end{align*}
+As a result, the curvature $d \leq 1 - \frac{1}{3} = \frac{2}{3}$.
+
+On the other hand, using the definition from~\cite{}, $d' = 1 - \min_{v, S} \frac{g(v)}{g(v | S)} = 1 - \min_{v, S} \frac{1}{2|S| + 1} = 1$. 
 
 
 \subsection{Submodularity in Machine Learning}
-Submodularity often appears in machine learning for tasks involving selection, summarization, and interpretability. For instance, recent work on learning interpretable decision rule sets frames the problem as maximizing a submodular revenue function (capturing coverage) minus a modular cost capturing complexity and errors. Similarly, in the domain of explainable AI, image attribution can be modeled as selecting a subset of regions that provide maximum interpretability scores under a cardinality constraint. These scores often capture submodular properties such as confidence, diversity, and consistency. Furthermore, frameworks like PRISM introduce parameterized submodular information measures, such as Submodular Mutual Information (SMI), to steer subset selection towards specific query sets while maintaining global diversity.
+Submodularity is a foundational concept in machine learning, underpinning a wide range of tasks in selection, summarization, and interpretability. For example, in interpretable decision rule learning~\cite{related_work_decision_rules}, the objective is formulated as a regularized submodular maximization problem, balancing predictive coverage (a monotone submodular function) with modular penalties for complexity and overlap. The resulting distorted greedy algorithms provide strong $(1-1/e)$ approximation guarantees while scaling efficiently to high-dimensional data. In image attribution, submodular subset selection~\cite{related_work_image_attribution} enables the identification of compact, diverse, and semantically meaningful regions that drive model predictions, with objectives explicitly combining confidence, diversity, consistency, and collaboration scores---all shown to be submodular. Greedy optimization in this context not only improves interpretability but also outperforms black-box and white-box baselines on standard metrics. More broadly, frameworks like PRISM~\cite{related_work_prism} introduce parameterized submodular information measures, such as Submodular Mutual Information (SMI) and Submodular Conditional Gain (SCG), to guide data selection for targeted learning, privacy-preserving summarization, and rare class discovery. These approaches leverage the theoretical guarantees and scalability of submodular maximization, enabling applications from active learning to large-scale data summarization. Recent advances also extend submodular optimization to dynamic action space selection in large language models~\cite{related_work_dynaact}, where submodular objectives ensure both utility and diversity in candidate actions, further demonstrating the versatility and impact of submodular methods in modern machine learning.
 
 However, a significant limitation in much of the current literature is the reliance on simple cardinality constraints or linear (modular) cost functions. In many practical scenarios, constraints are inherently non-linear and may exhibit supermodular behavior—where the marginal cost of adding an element increases with the size of the existing set.
 
-Examples of machine learning problems involving supermodular costs include:
+Examples of machine learning and other realistic problems involving supermodular costs include:
 \begin{enumerate}
     \item \textbf{Sensor Network Design with Interference:} Minimizing the cost of deploying a sensor network to achieve a coverage threshold, where the cost of adding a sensor grows supermodulously due to increased communication interference or data synchronization overhead in dense deployments.
     \item \textbf{Feature Selection with Complexity Costs:} Maximizing the information gain (submodular objective) subject to a budget on the computational complexity of the model, where complexity might increase superlinearly as more features are added due to cross-feature interaction processing.
     \item \textbf{Active Learning with Batch Costs:} Selecting a batch of samples for human labeling where the marginal time cost for an expert to label a new sample increases if the current batch is already large and requires complex cross-referencing to maintain label consistency.
+    \item \textbf{Debating Agents for Factuality and Reasoning:} Multiagent debate frameworks enhance the reliability and factuality of large language models by orchestrating multiple agents to iteratively propose, critique, and refine answers. This collaborative process reduces hallucinations and improves reasoning by enforcing cross-verification among agents, without requiring internal model changes. Empirical studies show that increasing the number of agents or debate rounds leads to better performance on tasks such as mathematical problem solving and visual question answering. The approach is plug-and-play, compatible with diverse LLMs, and demonstrates the power of collective intelligence in AI systems.
 \end{enumerate}
 
 The dual variant—minimizing a supermodular cost subject to a submodular covering target—is equally relevant. For instance, in \textbf{privacy-preserving data summarization}, one might aim to minimize the cumulative privacy risk (which can be supermodular if combined data points reveal more information than the sum of their individual parts) while ensuring the selected summary reaches a target utility or representativeness level.
@@ -252,7 +266,13 @@ The dual variant—minimizing a supermodular cost subject to a submodular coveri
 \subsection{Prior Approximation Results}
 The optimization of submodular functions has been extensively studied. For maximizing a monotone submodular function under a cardinality constraint, the simple greedy algorithm achieves a ratio of $(1-1/e) \approx 0.632$, which is optimal under $P \ne NP$. For a modular knapsack constraint, a augmented greedy algorithm achieves the same $(1-1/e)$ guarantee.
 
-When constraints become non-modular, the problem becomes significantly more difficult. Maximizing submodular functions under a submodular constraint generally does not admit constant-factor approximations without bicriteria relaxations. Similarly, optimization with supermodular costs (or the dual problem of minimizing a supermodular cost under submodular coverage) often relates to the "curvature" of the functions. Previous works have utilized the submodular-supermodular procedure or surrogate modular functions to handle these non-linearities, often leading to guarantees that grow with the ground set size or depend heavily on the curvature parameters. Bicriteria approximations, which satisfy the objective target while slightly violating the budget, provide a powerful framework for obtaining constant-factor guarantees in these challenging settings.
+When constraints become non-modular, the problem becomes significantly more difficult. Maximizing submodular functions under a submodular constraint is not known to admit constant-factor approximations. Existing work as achieved approximation with data-dependent additive error~\cite{}.  
+% https://proceedings.mlr.press/v216/padmanabhan23a/padmanabhan23a.pdf
+Alternativelt, constant-factor bicriteria approximations can be obtained for formulations of the problem with surrogate functions that approximate the original submodular constraint~\cite{}.
+%https://arxiv.org/pdf/1311.2106
+Sum of submodular and supermodular functions has also been studied under cardinality constraints when both functions have bounded curvature~\cite{}.
+To the best of our knowledge, there are no prior constant approximation guarantees for maximizing a monotone submodular function under a supermodular cost constraint.
+Bicriteria approximations, which satisfy the objective target while slightly violating the budget, provide a powerful framework for obtaining constant-factor guarantees in these challenging settings.
 
 
 \subsection{The Greedy Paradigm}
@@ -280,38 +300,166 @@ and stops when the cost budget is exceeded (or the objective threshold is reache
 \end{algorithm}
 
 \subsection{Guarantees (main results)}
-
+{\color{red} Need to update this section based on recent version of the proofs (in appendix)}
 We present bicriteria guarantees that depend on the curvature of $g$ (and optionally of $f$). The first theorem addresses the maximization problem with a supermodular cost.
 
 \begin{theorem}[Bicriteria Approximation with Curvature]
 Let $f$ be monotone submodular and $g$ be monotone supermodular with curvature $d < 1$. Suppose the greedy algorithm returns a set $S_k$. Then,
-\[
+\begin{equation}
 g(S_k) \leq  \frac{2 - d}{1 - d} \cdot \theta,
-\]
+\end{equation}
 And,
-\[
+\begin{equation}
 f(S_k) \geq \left(1 - e^{-(1 - d)} \right) f(S^*),
-\]
-where $S^*$ is an optimal solution to $\max f(S)$ subject to $g(S) \leq \theta$.
+\end{equation}
+where $S^*$ is an optimal solution to $\max f(S)$ subject to $g(S) \leq g(S^*)$.
 \end{theorem}
 
+
+
 \begin{proof}
-Let $S_i$ denote the greedy sets and let $S_k$ be the first set with $g(S_k)\ge\theta$ (so $g(S_{k-1})<\theta$). For any fixed iterate $S_i$ and optimal set $S^*$ the greedy choice implies
-\[\frac{f(v_{i+1}\mid S_i)}{g(v_{i+1}\mid S_i)}\ge\frac{f(S^\ast\mid S_i)}{g(S^\ast\mid S_i)}.
-\]
-Rearranging and using the curvature bound $g(S^\ast\mid S_i)\le g(S^\ast)/(1-d)$ gives
-\[f_{i+1}-f_i\ge (f^\ast-f_i)\frac{1-d}{g(S^\ast)}(g_{i+1}-g_i),\]
-where $f_i=f(S_i)$, $g_i=g(S_i)$ and $f^\ast=f(S^\ast)$. Scaling by $g(S^\ast)$ and writing $\tilde g_i=(1-d)g_i/g(S^\ast)$ yields the inequality
-\[f_{i+1}-f_i\ge (f^\ast-f_i)(\tilde g_{i+1}-\tilde g_i).
-\]
-We prove by induction that $f_i\ge(1-e^{-\tilde g_i})f^\ast$ for all $i$. Since when the algorithm stops we have $g_k\ge g(S^\ast)\cdot(1-d)$ we obtain
-\[f(S_k)\ge\bigl(1-e^{-(1-d)}\bigr)f^\ast.
-\]
-To bound the budget violation note that the last added element $v_k$ satisfies by curvature $g(v_k)\le g(v_k\mid S_{k-1})/(1-d)$. Using $g(S_{k-1})<\theta$ and $g(v_k\mid S_{k-1})\le\theta$ (otherwise $v_k$ alone would violate the budget) yields
-\[g(S_k)\le g(S_{k-1})+\frac{g(v_k\mid S_{k-1})}{1-d}\le \theta+\frac{\theta}{1-d}=\frac{2-d}{1-d}\,\theta.
-\]
-This completes the proof.
+Let $S_i$ be the current solution produced by the greedy algorithm, and let $S^* = \{v_1^*, v_2^*, \dots, v_k^*\}$ be an optimal solution.
+
+Define a sequence of sets:
+\begin{equation}
+A_j := S_i \cup \{v_1^*, \dots, v_j^*\} \quad \text{for } j = 0, 1, \dots, k.
+\end{equation}
+
+By the greedy selection at iteration $i+1$, we have
+\begin{equation}
+\frac{f(v_{i+1} \mid S_i)}{g(v_{i+1} \mid S_i)} \geq \max_j \frac{f(v_j^* \mid S_i)}{g(v_j^* \mid S_i)},
+\end{equation}
+where $\{v_j^*\}$ are elements of the optimal solution $S^*$.
+
+Using the inequality 
+\begin{equation}
+\max_j \frac{a_j}{b_j} \geq \frac{\sum_j a_j}{\sum_j b_j}
+\end{equation}
+for positive sequences $\{a_j\}$ and $\{b_j\}$, it follows that
+\begin{equation}
+\max_j \frac{f(v_j^* \mid S_i)}{g(v_j^* \mid S_i)} \geq \frac{\sum_j f(v_j^* \mid S_i)}{\sum_j g(v_j^* \mid S_i)}.
+\end{equation}
+
+By submodularity of $f$ and supermodularity of $g$, along with the definitions of the intermediate sets $A_j = S_i \cup \{v_1^*, \ldots, v_j^*\}$, we have
+\begin{equation}
+\sum_j f(v_j^* \mid S_i) \geq \sum_j f(v_j^* \mid A_{j-1}) = \sum \left(f(A_j) - f(A_{j-1})\right) = f(S^* \mid S_i)
+\end{equation}
+and
+\begin{equation}
+\sum_j g(v_j^* \mid S_i) \leq \sum_j g(v_j^* \mid A_{j-1}) = \sum \left(g(A_j) - g(A_{j-1})\right) = g(S^* \mid S_i)
+\end{equation}
+
+Combining these inequalities yields
+\begin{equation}
+\frac{f(v_{i+1} \mid S_i)}{g(v_{i+1} \mid S_i)} \geq \frac{f(S^* \mid S_i)}{g(S^* \mid S_i)}.
+\end{equation}
+
+Multiplying both sides by $g(v_{i+1} \mid S_i)$:
+\begin{equation}
+f(v_{i+1} \mid S_i) \geq \frac{f(S^* \mid S_i)}{g(S^* \mid S_i)} \cdot g(v_{i+1} \mid S_i).
+\end{equation}
+
+
+
+That is,
+\begin{equation}
+f_{i+1} - f_i \geq \frac{f^{\circledast} - f_i}{g(S^* \mid S_i)} \cdot (g_{i+1} - g_i),
+\end{equation}
+where $f_i := f(S_i)$, and $f(S^* \cup S_i) \geq  f^{\circledast} := f(S^*)$, and $g_i := g(S_i)$.
+
+Using the curvature bound:
+\begin{equation}\label{eqn:using_curvature}
+g(S^* \mid S_i) \leq \frac{g(S^*)}{1 - d},
+\quad \Rightarrow \quad \frac{1}{g(S^* \mid S_i)} \geq \frac{1 - d}{g(S^*)}.    
+\end{equation}
+
+Substitute:
+\begin{equation}
+f_{i+1} - f_i \geq (f^{\circledast} - f_i) \cdot \frac{1 - d}{g(S^*)} \cdot (g_{i+1} - g_i).
+\end{equation}
+
+Let:
+\begin{equation}
+\bar{g}_i = \frac{g_i}{g(S^*)}, \quad \tilde{g}_i = (1 - d) \cdot \bar{g}_i.
+\end{equation}
+Then the recurrence becomes:
+\begin{equation}
+f_{i+1} - f_i \geq (f^{\circledast} - f_i)(\tilde{g}_{i+1} - \tilde{g}_i).
+\end{equation}
+
+We now show by induction:
+\begin{equation}
+f_i \geq \left(1 - e^{-\tilde{g}_i} \right) f^{\circledast}.
+\end{equation}
+
+\textbf{Base case:} $f_0 = 0$, $\tilde{g}_0 = 0$.
+
+\textbf{Inductive step:} Suppose $f_i \geq (1 - e^{-\tilde{g}_i}) f^{\circledast}$. Then:
+\begin{align*}
+f_{i+1} &\geq f_i + (f^{\circledast} - f_i)(\tilde{g}_{i+1} - \tilde{g}_i) \\
+&\geq \left(1 - e^{-\tilde{g}_i} \right) f^{\circledast} + \left(e^{-\tilde{g}_i} f^{\circledast} \right)(\tilde{g}_{i+1} - \tilde{g}_i) \\
+&= f^{\circledast} \left(1 - e^{-\tilde{g}_{i+1}} \right).
+\end{align*}
+
+
+\begin{equation}
+f_k \geq (1 - e^{-\tilde{g}_k}) f^{\circledast} \geq (1 - e^{-\tilde{g}_k}) f^{*}.
+\end{equation}
+
+Now suppose the algorithm halts the first time $g(S_k) \geq \theta$, (i.e., $g(S_{k-1}) < \theta$). Note that the above bound applies only for $g(S_{k-1}) \leq g(S^*)$ due to the use of our curvature definition in Inequality~\ref{eqn:using_curvature}. However, if $g(S_{k'}) > g(S^*)$ for some $k' \leq k-1$, then we already have
+$$
+f_{k'+1} \geq  (1 - e^{-\tilde{g}_k})f^* = \left(1 - e^{-(1-d)f^*  \frac{g(S_{k'+1})}{g(S^*)}}\right)f^* \geq  (1-e^{-(1-d)})f^*\,.
+$$
+That is, if we had stopped earlier, we would have the desired approximation already. Due to monotonicity of $f(\cdot)$, the approximation guarantee is preserved.
+
+Now, for the violation of constraint, suppose $g(v_k) \geq g(S_{k-1})$. Then, by curvature,
+\begin{align*}
+\frac{g(v_k)}{g(v_{k} \mid S_{k-1})} \geq 1-d 
+\implies \frac{g(v_k)}{g(S_{k}) - g(S_{k-1})} &\geq 1-d \\
+\implies g(S_{k}) \leq \frac{g(v_{k})}{1-d} + g(S_{k-1}) 
+\implies g(S_{k}) &\leq \frac{\theta}{1-d} + \theta 
+\tag{ Since $g(v_k) \leq \theta$} \\
+&= \frac{2-d}{1-d}\theta.
+\end{align*}
+The same can be derived if $g(S_k) \geq g(v_k)$.
+
+Therefore, $f(S_k) \geq \left(1 - e^{-(1-d)}\right)f(S^*)$ and $g(S_k) \leq \frac{2-d}{1-d}\theta$.
+% \begin{equation}
+% f(S_k) \geq \left(1 - \exp\left( -\frac{2 - d}{1 - d} \right) \right) f(S^*).
+% \end{equation}
 \end{proof}
+
+\textbf{Remark:} One may expect to get a $\left(1 - e^{-(1-d)}\right)$ approximation without violating the constraint. However, the scenario leading to the constraint violation is that $g(S_{k-1}) = \theta - \epsilon$ for very small $\epsilon$. And the next element adds the maximum marginal increase allowable by the curvature, leading to $g(S_k) = \frac{2-d}{1-d}\theta - \epsilon$. In practice, we can obtain a better guarantee once we know the value of $g(S_i)$ for any step $i$ of the greedy algorithm.
+
+
+\begin{corollary}
+    If $g(S_i) = \beta \theta$, then the greedy algorithm at step $i$ results in a $\left(1-e^{-\beta(1-d)}, \beta \right)$ approximation for $\beta < 1$, and $(1-e^{-(1-d)}, \beta)$ for $\beta \geq 1$ in the final step.
+\end{corollary}
+
+The proof follows from the fact that $\tilde{g}_i = (1-d)\frac{g(S_i)}{g(S^*)} \geq (1-d)\frac{\beta \theta}{\theta} = \beta(1-d)$.
+
+On the other hand, if we use the strong curvature bound $d'$, then $g(S^*|S_i) \leq \frac{g(S^*)}{1-d'}$ holds for all $S_i$. As a result, we can continue the greedy algorithm beyond the constraint and continue to improve the approximation factor at the cost of higher constraint violations.
+
+\begin{corollary}
+        If $g(S_i) = \beta \theta$, then the greedy algorithm at step $i$ results in a $\left(1-e^{-\beta(1-d')}, \beta \right)$ approximation $\forall \beta$.
+\end{corollary}
+
+
+\begin{theorem}
+For any curvature $d \in [0, 1)$, there exists an instance of non-negative monotone submodular maximization with a supermodular knapsack constraint of curvature $d$, such that the approximation ratio of the Greedy algorithm is arbotrarily close to $1 - e^{-(1-d)}$.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+We construct a max-cover instance with a supermodular cost function to demonstrate the tightness of our greedy guarantee. We partition the ground set into two collections: a set $V$ of $k'$ elements and a set $O$ of $k$ elements, along with a special element $u$ that cannot be selected due to infinite cost. The cost function $g$ is modular except for a supermodular ``jump'': if we combine any $o_j \in O$ with all of $V$, the cost exceeds the budget.
+
+We set the individual costs so that $g(v_i) = 1$ for $v_i \in V$ and $g(o_j) = 1$ for $o_j \in O$, but $g(V \cup o_j) = k + \epsilon$ for any $o_j$, where $k$ is the budget and $\epsilon > 0$ is small. This ensures that after selecting all of $V$, we cannot add any $o_j$ without violating the budget.
+
+We analyze the execution of the greedy algorithm. At each step, the greedy algorithm selects the $v_i$ elements from $V$ because they provide the highest marginal gain per cost. After $k'$ steps, the budget is nearly exhausted, and the only remaining candidates either violate the budget or have infinite cost. Thus, greedy cannot select the optimal set $O$.
+
+We compute the coverage achieved by greedy and compare it to the optimum. By carefully choosing $k'$ as a function of $k$ and the curvature $d$, we show that the ratio $f(V)/f(O)$ approaches $1 - e^{-(1-d)}$ as $k \to \infty$. This matches our approximation guarantee, proving that the bound is tight.
+\end{proof}
+
+
 
 The same greedy idea also yields a simple reduction from primal bicriteria guarantees to the dual (covering) problem, and improved bicriteria constants when both $f$ and $g$ have bounded curvature. We state two useful results below.
 
@@ -391,9 +539,34 @@ Binary-search the budget $B$ and run $\mathcal{A}(B)$: the primal $(\alpha,\beta
 \end{proof}
 
 
-\section{Results}
+\section{Experiments}
 
+\subsection{Simulation Setup}
+We implement a synthetic debate simulator and report group accuracy under two adoption dynamics. Below we summarize the simulator mechanics and the parameters we sweep; the description is fully self-contained and uses mathematical notation rather than implementation-specific identifiers.
 
+\paragraph{Agent generation.} We sample $m$ agents and $T$ binary-labeled questions. For each agent $i$ we draw a base accuracy
+\[p_i \sim \mathrm{Uniform}\bigl(p_{\mathrm{low}}, p_{\mathrm{high}}\bigr),\]
+and mark $\lfloor p_iT\rfloor$ randomly chosen questions as answered correctly. This yields a response matrix $A\in\{0,1\}^{m\times T}$ where $A_{i,t}=1$ indicates agent $i$ answered question $t$ correctly.
+
+\paragraph{Costs and selection.} We consider a budgeted selection problem over a ground set of agents. For a chosen set $S$ of size $k$ we use the debate cost
+\[g(S)=\alpha\,k + \beta\,R\cdot k^2,\]
+where $R$ denotes the number of adoption rounds (when applicable) and $(\alpha,\beta)$ are nonnegative cost coefficients. Selection is performed by a multiplicative greedy rule that, at each step, adds the element with the largest ratio of marginal objective gain to marginal cost; the algorithm halts when the budget or stopping criterion is met.
+
+\paragraph{Group decision and evaluation.} Given a selected committee $S$ of size $k$, the group produces an answer for each question by majority-like voting: a question is counted as correct if at least $\lceil\tau k\rceil$ members of $S$ are correct, where $\tau\in(0,1]$ is the decision threshold. We report the fraction of questions classified correctly after simulating the prescribed number of synchronous adoption rounds.
+
+\paragraph{Adoption dynamics (two setups).} We implement two synchronous adoption models. In both models rounds update all agents simultaneously and only allow incorrect to correct flips.
+\begin{enumerate}
+\item \textbf{Global-adopt (any-correct).} For each question, if any member of the selected set $S$ was correct in the previous round, then every previously-incorrect agent in $S$ adopts the correct label in the next round. This models a fast, fully-mixed influence regime where a single correct signal suffices to convert the group.
+
+\item \textbf{Peer-influence (local sampling).} Each agent samples a small set of peers every round and (optionally) an independent private signal with probability $q$. An agent becomes correct in round $r$ if at least one of its sampled peers (or its private sample, when drawn) was correct in round $r-1$. To ensure fair comparisons we pre-sample the random peer sets and private-signal indicators for every trial; these sampled layers determine the per-round interaction graph used during synchronous updates.
+
+\end{enumerate}
+
+\paragraph{Procedure and parameters.} For every trial we (i) sample the vector $p=(p_i)_{i=1}^m$ and the response matrix $A$, (ii) pre-sample the per-round peer layers and private-signal indicators when using peer influence, (iii) run the greedy ratio selection under the chosen cost and budget/target, and (iv) simulate adoption for $R$ rounds and report final group accuracy. We sweep $p_{\mathrm{low}}\in\{0.2,0.3\}$, $p_{\mathrm{high}}\in\{0.6,0.8\}$, $R\in\{0,1,2,3\}$, $\tau=0.5$, and cost coefficients $(\alpha,\beta)$; peer experiments vary the peer-set fraction and private-sampling probability $q$.
+
+\paragraph{Implementation notes.} To make algorithm comparisons deterministic we use identical pre-sampled interaction layers and private-signal draws across methods. All marginal gains and marginal costs are computed numerically from the response matrix and the chosen interaction layers.
+
+\subsection{Algorithms Compared}
 
 
 \bibliographystyle{ACM-Reference-Format}
@@ -403,10 +576,7 @@ Binary-search the budget $B$ and run $\mathcal{A}(B)$: the primal $(\alpha,\beta
 %%
 %% If your work has an appendix, this is the place to put it.
 \appendix
-
-\section{Complete Proofs}
-
-\section{Additional Experiments}
+\input{appendix.tex}
 
 \end{document}
 %\endinput

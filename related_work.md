@@ -118,3 +118,24 @@ The authors instantiate these measures using several classes of submodular funct
 Submodularity is the core mathematical mechanism used to solve the subset selection problem for action spaces. It allows the model to shift from using a static or over-broad action space to a compact, step-specific candidate set $\mathcal{A}_t$ that is both relevant and non-redundant.The authors define a submodular objective function:$$F(\mathcal{A}_t; s_t) = \alpha f_{util}(\mathcal{A}_t; s_t) + \beta f_{div}(\mathcal{A}_t)$$Technical Breakdown of Submodular UtilityUtility Term ($f_{util}$): Formulated as $log(\sum_{a \in \mathcal{A}_t} exp(e(s_t)^T e(a)))$, this term ensures the selected actions have high semantic relevance to the current reasoning state $s_t$. It leverages a learned embedding function $e(\cdot)$ trained via Q-learning to prioritize actions that maximize expected future rewards.Diversity Term ($f_{div}$): This is a facility-location style function: $\sum_{a_i \in \mathcal{A}_t} \min_{a_j \in \mathcal{A}_t} (1 - e(a_i)^T e(a_j))$. It penalizes the selection of actions that are too close to each other in the embedding space. This prevents the "compact" action space from being filled with semantically identical candidates (e.g., five different ways of saying "check the units").Diminishing Returns: The submodular property ensures that as the size of the set $\mathcal{A}_t$ increases, the marginal gain of adding a new action decreases. This allows the use of a greedy approximation algorithm to select $m$ actions from a massive proxy space (over 40,000 observations).Optimization Guarantee: Because the function is submodular, the greedy selection provides a theoretical lower bound of $(1 - 1/e)$ relative to the optimal subset. This enables the model to achieve state-of-the-art results on benchmarks like MATH-500 by providing MCTS with high-quality, diverse starting points for search without the latency of exhaustive evaluation.
 
 
+
+# Summary:Improving Factuality and Reasoning in Language Models through Multiagent Debate
+
+This paper proposes a method to enhance LLM performance by having multiple model instances engage in a "society of minds" debate.
+
+Core Methodology:
+Multiagent Society: Instead of relying on a single agent, the system uses multiple LLM instances (e.g., ChatGPT or Bard) to propose and critique responses.
+
+Iterative Consensus: Agents debate their individual reasoning processes over multiple rounds to arrive at a common final answer.
+
+Plug-and-Play: The approach is a black-box method, requiring no internal model updates, and uses consistent prompts across different tasks.
+
+Key Findings
+Reasoning & Accuracy: The debate process significantly improves performance in mathematical and strategic reasoning (e.g., arithmetic and chess move optimality).
+
+Factuality: It reduces "hallucinations" and fallacious answers by forcing models to cross-verify information.
+
+Scalability: Performance generally improves as the number of agents or the number of debate rounds increases.
+
+Applications
+The authors demonstrate the framework's effectiveness across various benchmarks, including Grade School Math (GSM8K) and zero-shot Visual Question Answering (VQA).
