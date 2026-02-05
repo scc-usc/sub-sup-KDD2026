@@ -32,3 +32,5 @@ samples/*.tex
 samples/*.bbx
 samples/*.cbx
 samples/*.dbx
+sample-sigconf.pdf
+sample-sigconf.synctex.gz

@@ -8,7 +8,7 @@ from typing import List, Iterable, Optional, Callable
 import numpy as np
 from itertools import combinations
 
-from debate_model import group_correct_fraction, debate_cost, g_marginal
+from debate_model import group_correct_fraction
 
 
 def ratio_marginal(n: int, answers: np.ndarray, rounds: int = 1, alpha: float = 1.0, beta: float = 1.0, threshold_frac: float = 0.5, adopt_thresholds: Optional[np.ndarray] = None, g_cost_fn: Optional[Callable[[Iterable[int]], float]] = None, f_set_fn: Optional[Callable[[Iterable[int]], float]] = None, instance: Optional[object] = None, **kwargs) -> List[int]:
