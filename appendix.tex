@@ -1,16 +1,16 @@
 \section{Complete Proofs}
 
 
-
+\begin{figure*}
+    \includegraphics[width=0.8\textwidth]{figures/tightness.png}
+    \caption{Instance of max cover with supermodular cost.}
+    \label{fig:tightness}
+\end{figure*}
 
 \subsection{Tightness of Greedy for Supermodular Constraints}
 
 \thmTightness*
-% \begin{figure*}
-%     \includegraphics[width=0.8\textwidth]{figures/tightness.png}
-%     \caption{Instance of max cover with supermodular cost.}
-%     \label{fig:tightness}
-% \end{figure*}
+
 
 \begin{proof}
 Consider the max-cover where we wish to cover the maximum number of elements by selecting subsets from a given collection while keeping the cost under $k$. For a given $d \in [0, 1)$, we define a positive integer $k'$ obtained from some function of $k$ and $d$. We will later find an appropriate choice of $k'$.
@@ -394,3 +394,201 @@ Combining Lemmas~\ref{lem:curv_recur},~\ref{lem:curv_interm_soln} and~\ref{lem:c
 
 \section{Details of Experiments}
 
+
+
+\begin{figure*}[htbp]
+    \centering
+    % First Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_1_m_100_n_1000_seed_0.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_1_m_100_n_1000_seed_1.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_1_m_100_n_1000_seed_2.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_2_m_100_n_1000_seed_0.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_2_m_100_n_1000_seed_1.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_2_m_100_n_1000_seed_2.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_100_n_1000_seed_0.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_100_n_1000_seed_1.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_100_n_1000_seed_2.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    
+    \caption{Comparison with 100 agents and 1000 questions with the ``Any Correct'' model.}
+    \label{fig:main}
+\end{figure*}
+
+
+\begin{figure*}[htbp]
+    \centering
+    % First Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_1_m_100_n_1000_seed_0_ICM.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_1_m_100_n_1000_seed_1_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_1_m_100_n_1000_seed_2_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_2_m_100_n_1000_seed_0_ICM.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_2_m_100_n_1000_seed_1_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_2_m_100_n_1000_seed_2_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_100_n_1000_seed_0_ICM.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_100_n_1000_seed_1_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_100_n_1000_seed_2_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    
+    \caption{Comparison with 100 agents and 1000 questions with the Independent Cascade Model.}
+    \label{fig:main}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+       \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_15_n_100_seed_0.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_15_n_100_seed_1.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_15_n_100_seed_2.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_15_n_100_seed_0_ICM.png}
+        \caption{Description of first subfigure}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    % Second Subfigure
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_15_n_100_seed_1_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/results/plots/debate_curves_min1_rounds_3_m_15_n_100_seed_2_ICM.png}
+        \caption{Description of second subfigure}
+        \label{fig:sub2}
+    \end{subfigure}
+    
+    \caption{Comparison including the optimal solution for 15 agents and 100 questions.}
+    \label{fig:main}
+\end{figure*}
