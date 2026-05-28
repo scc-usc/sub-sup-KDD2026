@@ -1,4 +1,5 @@
 # Submodular Maximization under Supermodular Constraint: Greedy Guarantees
+*Ajitesh Srivastava, Shanghua Teng*
 
 **Accepted at SIGKDD 2026**
 
