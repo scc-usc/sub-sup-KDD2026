@@ -1,3 +1,0 @@
-# Submodular Maximization under Supermodular Constraint: Greedy Guarantees
-
-To replicate the experiments from the paper run `experiments\greedy_experiments.ipynb`
